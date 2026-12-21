@@ -98,6 +98,15 @@ kotlin {
     }
 }
 
+// Dagger 2.61 ships kotlin-metadata-jvm 2.3.21, which cannot read Kotlin 2.5.x
+// class metadata — Hilt then fails with "Provided Metadata instance has version
+// 2.5.0, while maximum supported version is 2.4.0". Force the metadata library
+// matching the Kotlin version we compile against; newer readers stay compatible
+// with older metadata. Drop this once Dagger supports Kotlin 2.5 natively.
+configurations.all {
+    resolutionStrategy.force("org.jetbrains.kotlin:kotlin-metadata-jvm:2.5.0")
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
