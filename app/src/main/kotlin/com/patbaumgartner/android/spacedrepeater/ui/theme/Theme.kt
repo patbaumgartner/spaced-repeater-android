@@ -1,5 +1,6 @@
 package com.patbaumgartner.android.spacedrepeater.ui.theme
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -9,6 +10,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -193,6 +195,10 @@ private fun typography(family: FontFamily) = Typography(
 
 /** Exposed for tests so an incomplete scale cannot regress silently. */
 internal val SpacedRepeaterTypography: Typography = typography(SpacedRepeaterFontFamily)
+
+/** True when the active scheme is light, so screens can pick accent colors with enough contrast. */
+internal val ColorScheme.isLight: Boolean
+    get() = background.luminance() > 0.5f
 
 @Composable
 fun SpacedRepeaterTheme(

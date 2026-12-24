@@ -2,6 +2,7 @@ package com.patbaumgartner.android.spacedrepeater.ui.theme
 
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.pow
 
 /**
  * WCAG 2.1 AA contrast tests for rating buttons and other color pairings.
@@ -17,15 +18,15 @@ class ContrastTest {
         /** Converts 8-bit RGB component to linear RGB. */
         private fun linear(c: Int): Double {
             val v = c / 255.0
-            return if (v <= 0.04045) v / 12.92 else kotlin.math.pow((v + 0.055) / 1.055, 2.4)
+            return if (v <= 0.04045) v / 12.92 else ((v + 0.055) / 1.055).pow(2.4)
         }
 
         /** sRGB relative luminance per WCAG 2.1. */
         private fun luminance(hex: String): Double {
-            val h = hex.drop(1)
-            val r = h[0].code + h[1].code
-            val g = h[2].code + h[3].code
-            val b = h[4].code + h[5].code
+            val h = hex.removePrefix("#")
+            val r = h.substring(0, 2).toInt(16)
+            val g = h.substring(2, 4).toInt(16)
+            val b = h.substring(4, 6).toInt(16)
             return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
         }
 
@@ -66,9 +67,9 @@ class ContrastTest {
     }
 
     @Test
-    fun `dark theme AGAIN button has sufficient contrast on onError`() {
-        // AGAIN uses error (CoralLight) container, onPrimaryContainer (White) text color
-        val contrastRatio = contrast(PORCELAIN_RAISED, CORAL_LIGHT)
+    fun `dark theme AGAIN button pairs OnBrandCyan ink with CoralLight`() {
+        // Dark AGAIN uses the CoralLight container with the OnBrandCyan ink on top.
+        val contrastRatio = contrast(ON_BRAND_CYAN, CORAL_LIGHT)
         assertTrue("Dark theme AGAIN button contrast $contrastRatio:1 must be >= 4.5:1", contrastRatio >= MIN_CONTRAST)
     }
 
@@ -80,9 +81,9 @@ class ContrastTest {
     }
 
     @Test
-    fun `dark theme EASY button has sufficient contrast with onPrimaryContainer`() {
-        // EASY uses brand (BrandCyanLight) container, onPrimaryContainer (White) text color
-        val contrastRatio = contrast(PORCELAIN_RAISED, BRAND_CYAN_LIGHT)
+    fun `dark theme EASY button pairs OnBrandCyan ink with BrandCyanLight`() {
+        // Dark EASY uses the BrandCyanLight container with the OnBrandCyan ink on top.
+        val contrastRatio = contrast(ON_BRAND_CYAN, BRAND_CYAN_LIGHT)
         assertTrue("Dark theme EASY button contrast $contrastRatio:1 must be >= 4.5:1", contrastRatio >= MIN_CONTRAST)
     }
 
@@ -102,7 +103,7 @@ class ContrastTest {
     }
 
     @Test
-    fun `home title light theme large text contrast meets 3:1 minimum`() {
+    fun `home title light theme large text contrast meets 3 to 1 minimum`() {
         // home_title uses BrandCyanDeep (#0079A3) on Porcelain (#FAF8F5) = 4.65:1
         val contrastRatio = contrast(BRAND_CYAN_DEEP, PORCELAIN)
         assertTrue("Light theme home title contrast $contrastRatio:1 must be >= 3.0:1 (large text)", contrastRatio >= 3.0)

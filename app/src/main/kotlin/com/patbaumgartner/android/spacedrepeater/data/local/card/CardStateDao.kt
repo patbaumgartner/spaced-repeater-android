@@ -44,5 +44,5 @@ interface CardStateDao {
     suspend fun countDueNow(now: Long): Int
 
     @Query("SELECT MIN(dueDate) FROM card_states WHERE dueDate > :now")
-    suspend fun nextDue(now: Long): Long?</arg>
+    suspend fun nextDue(now: Long): Long?
 }

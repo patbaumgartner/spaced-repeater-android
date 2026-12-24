@@ -17,7 +17,7 @@ class MarkdownParser {
     fun parse(raw: String): ParsedCard {
         val normalized = raw.replace("\r\n", "\n").trim()
         require(normalized.isNotBlank()) { "Card is empty" }
-        val parts = normalized.split(Regex("(?m)^---\\s*$"))
+        val parts = normalized.split(Regex("(?m)^---\\s*$"), limit = 2)
         val front = if (parts.size == 1) {
             stripHeading(normalized, "Question")
         } else {

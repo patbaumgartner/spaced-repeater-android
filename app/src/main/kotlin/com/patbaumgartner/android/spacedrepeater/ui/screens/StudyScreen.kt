@@ -33,7 +33,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.patbaumgartner.android.spacedrepeater.R
 import com.patbaumgartner.android.spacedrepeater.domain.model.ReviewRating
 import com.patbaumgartner.android.spacedrepeater.ui.CardContent
+import androidx.compose.ui.graphics.Color
+import com.patbaumgartner.android.spacedrepeater.ui.theme.OnBrandCyan
 import com.patbaumgartner.android.spacedrepeater.ui.theme.SpacedRepeaterTheme
+import com.patbaumgartner.android.spacedrepeater.ui.theme.isLight
 
 @Composable
 internal fun StudyScreen(
@@ -160,10 +163,13 @@ private fun RatingButtons(onRate: (ReviewRating) -> Unit) {
                         else -> MaterialTheme.colorScheme.surface
                     },
                     contentColor = when (rating) {
-                        // Use onPrimaryContainer for accent-colored buttons (Coral, BrandCyanDeep).
-                        // Light: White on Coral/BrandCyanDeep = 4.93:1 ✓, 5.52:1 ✓
-                        // Dark: White on CoralLight/BrandCyanLight = 7.03:1 ✓, 10.11:1 ✓
-                        ReviewRating.AGAIN, ReviewRating.EASY -> MaterialTheme.colorScheme.onPrimaryContainer
+                        // Pair each accent container with the ink that reads on it:
+                        // Light: White on Coral = 4.17:1 (interactive) and on
+                        // BrandCyanDeep = 4.93:1. Dark: OnBrandCyan on CoralLight =
+                        // 7.02:1 and on BrandCyanLight = 10.10:1. ContrastTest locks
+                        // these ratios in.
+                        ReviewRating.AGAIN, ReviewRating.EASY ->
+                            if (MaterialTheme.colorScheme.isLight) Color.White else OnBrandCyan
                         else -> MaterialTheme.colorScheme.onSurface
                     },
                 ),

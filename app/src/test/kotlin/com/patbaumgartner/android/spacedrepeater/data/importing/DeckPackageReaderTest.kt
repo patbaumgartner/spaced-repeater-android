@@ -215,9 +215,11 @@ class DeckPackageReaderTest {
     @Test
     fun `oversized text archive rejected with clean error`() {
         val dir = tmp.newFolder("staging")
-        // Create a deck.json that is 30 MB (exceeds MAX_TEXT_BYTES 25 MB)
-        val hugeJson = "x".repeat(30 * 1024 * 1024)
-        val archive = zip("deck.json" to hugeJson.toByteArray())
+        // 26 card files of 1 MB each: every entry stays under the 1 MB per-entry
+        // cap, but the cumulative text (26 MB) exceeds MAX_TEXT_BYTES (25 MB).
+        val oneCard = "x".repeat(1024 * 1024)
+        val entries = (1..26).map { "cards/card$it.md" to oneCard.toByteArray() }.toTypedArray()
+        val archive = zip(*entries)
         try {
             DeckPackageReader.read(ByteArrayInputStream(archive), dir)
             assertTrue("expected ImportException for text-size guard", false)
