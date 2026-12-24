@@ -85,7 +85,7 @@ internal fun HomeScreen(
                         Text(
                             text = stringResource(R.string.home_title),
                             style = MaterialTheme.typography.displayLarge,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = if (MaterialTheme.colorScheme.isLight) SpacedRepeaterTheme.accents.brand else MaterialTheme.colorScheme.onSurface,
                         )
                         Spacer(Modifier.size(4.dp))
                         Text(

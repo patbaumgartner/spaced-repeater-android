@@ -3,11 +3,13 @@ package com.patbaumgartner.android.spacedrepeater.ui.screens
 import android.content.Context
 import android.content.SharedPreferences
 import com.patbaumgartner.android.spacedrepeater.data.repository.AppPreferencesRepository
+import com.patbaumgartner.android.spacedrepeater.data.repository.CardRepository
 import com.patbaumgartner.android.spacedrepeater.data.repository.StudyLimitsRepository
 import com.patbaumgartner.android.spacedrepeater.service.ReviewReminderService
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import io.mockk.coEvery
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -33,6 +35,7 @@ class SettingsViewModelTest {
     private lateinit var appPrefs: SharedPreferences
     private lateinit var appPrefsEditor: SharedPreferences.Editor
     private lateinit var reminderService: ReviewReminderService
+    private lateinit var cardRepository: CardRepository
     private lateinit var viewModel: SettingsViewModel
 
     @Before
@@ -55,7 +58,8 @@ class SettingsViewModelTest {
         val studyLimitsRepository = StudyLimitsRepository(context, mockk(relaxed = true))
         val appPreferencesRepository = AppPreferencesRepository(context)
         reminderService = mockk<ReviewReminderService>(relaxed = true)
-        viewModel = SettingsViewModel(studyLimitsRepository, appPreferencesRepository, reminderService)
+        cardRepository = mockk<CardRepository>(relaxed = true)
+        viewModel = SettingsViewModel(studyLimitsRepository, appPreferencesRepository, reminderService, cardRepository)
     }
 
     @After
@@ -101,10 +105,34 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `setRemindersEnabled persists and updates state`() {
+    fun `setRemindersEnabled false persists and updates state`() {
         viewModel.setRemindersEnabled(false)
 
         verify { appPrefsEditor.putBoolean(AppPreferencesRepository.KEY_REMINDERS_ENABLED, false) }
         assertEquals(false, viewModel.uiState.value.remindersEnabled)
+    }
+
+    @Test
+    fun `setRemindersEnabled true schedules reminder when due exists`() {
+        coEvery { cardRepository.nextDueAfter(any()) } returns 1000L
+        every { appPrefsEditor.putBoolean(AppPreferencesRepository.KEY_REMINDERS_ENABLED, true) } returns mockk(relaxed = true)
+
+        viewModel.setRemindersEnabled(true)
+
+        verify { appPrefsEditor.putBoolean(AppPreferencesRepository.KEY_REMINDERS_ENABLED, true) }
+        verify { reminderService.scheduleNext(1000L) }
+        assertEquals(true, viewModel.uiState.value.remindersEnabled)
+    }
+
+    @Test
+    fun `setRemindersEnabled true cancels when no due cards`() {
+        coEvery { cardRepository.nextDueAfter(any()) } returns null
+        every { appPrefsEditor.putBoolean(AppPreferencesRepository.KEY_REMINDERS_ENABLED, true) } returns mockk(relaxed = true)
+
+        viewModel.setRemindersEnabled(true)
+
+        verify { appPrefsEditor.putBoolean(AppPreferencesRepository.KEY_REMINDERS_ENABLED, true) }
+        verify { reminderService.cancel() }
+        assertEquals(true, viewModel.uiState.value.remindersEnabled)
     }
 }

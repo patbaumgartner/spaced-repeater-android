@@ -157,9 +157,15 @@ private fun RatingButtons(onRate: (ReviewRating) -> Unit) {
                     containerColor = when (rating) {
                         ReviewRating.AGAIN -> SpacedRepeaterTheme.accents.error
                         ReviewRating.EASY -> SpacedRepeaterTheme.accents.brand
-                        else -> MaterialTheme.colorScheme.surfaceVariant
+                        else -> MaterialTheme.colorScheme.surface
                     },
-                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    contentColor = when (rating) {
+                        // Use onPrimaryContainer for accent-colored buttons (Coral, BrandCyanDeep).
+                        // Light: White on Coral/BrandCyanDeep = 4.93:1 ✓, 5.52:1 ✓
+                        // Dark: White on CoralLight/BrandCyanLight = 7.03:1 ✓, 10.11:1 ✓
+                        ReviewRating.AGAIN, ReviewRating.EASY -> MaterialTheme.colorScheme.onPrimaryContainer
+                        else -> MaterialTheme.colorScheme.onSurface
+                    },
                 ),
             ) {
                 Text(label, maxLines = 1)

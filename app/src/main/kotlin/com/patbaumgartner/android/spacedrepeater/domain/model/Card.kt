@@ -35,6 +35,16 @@ enum class ReviewRating(val value: Int) {
     EASY(3),
 }
 
+/**
+ * Review log entry for a rated card.
+ *
+ * Note on interval units: the `interval` field stores different units depending on
+ * the card's phase at review time:
+ * - Learning/Relearning: minutes (1 or 10)
+ * - Review: days
+ * This mixed-unit convention is required by the SM-2/Anki scheduler and is
+ * documented in ADR-0004.
+ */
 data class ReviewLog(
     val id: Long = 0L,
     val cardId: Long,
@@ -42,7 +52,9 @@ data class ReviewLog(
     val rating: Int,
     val interval: Int,
     val easeFactor: Float,
+    /** Duration of the review in milliseconds; populated by StudyViewModel when timing is available. */
     val timeTakenMs: Long = 0L,
+    val previousPhase: CardPhase,
 )
 
 data class CardSchedule(

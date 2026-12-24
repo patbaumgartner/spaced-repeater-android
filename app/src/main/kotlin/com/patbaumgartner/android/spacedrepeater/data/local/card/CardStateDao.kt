@@ -40,15 +40,9 @@ interface CardStateDao {
     @Query("SELECT * FROM card_states WHERE dueDate <= :now")
     suspend fun dueStates(now: Long): List<CardStateEntity>
 
-    @Query("SELECT MIN(dueDate) FROM card_states WHERE dueDate > :now")
-    suspend fun nextDue(now: Long): Long?
+    @Query("SELECT COUNT(*) FROM card_states WHERE dueDate <= :now")
+    suspend fun countDueNow(now: Long): Int
 
-    @Query(
-        """
-        SELECT COUNT(*) FROM card_states
-        JOIN cards ON cards.id = card_states.cardId
-        WHERE cards.deckId = :deckId AND card_states.dueDate <= :now
-        """,
-    )
-    fun observeDueCount(deckId: Long, now: Long): Flow<Int>
+    @Query("SELECT MIN(dueDate) FROM card_states WHERE dueDate > :now")
+    suspend fun nextDue(now: Long): Long?</arg>
 }

@@ -27,6 +27,9 @@ object DeckPackageReader {
     /** Cumulative uncompressed cap across ALL entries — guards against zip bombs. */
     const val MAX_TOTAL_BYTES = 200L * 1024 * 1024
 
+    /** Separate cap for card text content to prevent OOM from large text archives. */
+    const val MAX_TEXT_BYTES = 25L * 1024 * 1024
+
     /** Maximum number of ZIP entries, including directories, accepted in one archive. */
     const val MAX_ENTRIES = 10_000
 
@@ -37,11 +40,13 @@ object DeckPackageReader {
         mediaDir: File?,
         maxTotalBytes: Long = MAX_TOTAL_BYTES,
         maxEntries: Int = MAX_ENTRIES,
+        maxTextBytes: Long = MAX_TEXT_BYTES,
     ): DeckPackage {
         var manifest: String? = null
         val cards = sortedMapOf<String, String>()
         val media = LinkedHashSet<String>()
         var totalBytes = 0L
+        var textBytes = 0L
         var entryCount = 0
 
         // Local helpers capture totalBytes so every byte read is accounted for,
@@ -65,7 +70,13 @@ object DeckPackageReader {
         fun ZipInputStream.readText(name: String): String {
             val out = ByteArrayOutputStream()
             copyLimited(out, MAX_TEXT_ENTRY_BYTES, name)
-            return out.toString(Charsets.UTF_8.name())
+            val result = out.toString(Charsets.UTF_8.name())
+            // Count bytes in UTF-8 (text.length is characters; use result.toByteArray for accurate count)
+            textBytes += result.toByteArray(Charsets.UTF_8).size
+            if (textBytes > maxTextBytes) {
+                throw ImportException("Card text exceeds $maxTextBytes bytes (text-size guard)")
+            }
+            return result
         }
 
         fun ZipInputStream.copyToFile(target: File, name: String) {

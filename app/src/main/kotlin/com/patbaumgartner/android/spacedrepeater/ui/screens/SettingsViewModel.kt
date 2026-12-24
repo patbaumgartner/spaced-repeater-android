@@ -2,8 +2,8 @@ package com.patbaumgartner.android.spacedrepeater.ui.screens
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.patbaumgartner.android.spacedrepeater.data.repository.AppPreferences
 import com.patbaumgartner.android.spacedrepeater.data.repository.AppPreferencesRepository
+import com.patbaumgartner.android.spacedrepeater.data.repository.CardRepository
 import com.patbaumgartner.android.spacedrepeater.data.repository.StudyLimits
 import com.patbaumgartner.android.spacedrepeater.data.repository.StudyLimitsRepository
 import com.patbaumgartner.android.spacedrepeater.service.ReviewReminderService
@@ -25,6 +25,7 @@ class SettingsViewModel @Inject constructor(
     private val studyLimitsRepository: StudyLimitsRepository,
     private val appPreferencesRepository: AppPreferencesRepository,
     private val reminderService: ReviewReminderService,
+    private val cardRepository: CardRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -44,7 +45,16 @@ class SettingsViewModel @Inject constructor(
 
     fun setRemindersEnabled(enabled: Boolean) {
         appPreferencesRepository.updateRemindersEnabled(enabled)
-        if (!enabled) {
+        if (enabled) {
+            // Schedule reminder on enable using the same logic as session end (UC-07).
+            viewModelScope.launch {
+                val nextDue = cardRepository.nextDueAfter(now = System.currentTimeMillis())
+                when (reminderDecision(appPreferencesRepository.remindersEnabled(), nextDue)) {
+                    ReminderDecision.SCHEDULE -> reminderService.scheduleNext(nextDue!!)
+                    ReminderDecision.CANCEL -> reminderService.cancel()
+                }
+            }
+        } else {
             // Opt-out takes effect immediately: drop any pending reminder (UC-07).
             // The worker also re-checks the pref, so this is defense in depth.
             reminderService.cancel()

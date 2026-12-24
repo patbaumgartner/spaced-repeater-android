@@ -32,6 +32,7 @@ deck.zip
 - Card markdown splits front and back via a `---` separator; `# Question` / `# Answer` headings structure the sections.
 - Images live in `media/` and are copied to app-private storage at import. Cards reference them with `![alt](media/<file>)`; file names must be flat (`[A-Za-z0-9._-]`) with a `png`, `jpg`, `jpeg`, `webp`, or `gif` extension, other entries are ignored.
 - `deck.json` is validated before any database write.
+- Blank fronts are rejected; a card with an empty question after stripping headings is not counted as imported. Blank backs are allowed (cloze or reverse cards).
 
 ## Consequences
 
