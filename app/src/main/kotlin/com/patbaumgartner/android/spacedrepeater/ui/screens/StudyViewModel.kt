@@ -112,19 +112,16 @@ class StudyViewModel @Inject constructor(
     fun rate(rating: ReviewRating) {
         val s = _uiState.value
         val card = s.current ?: return
-        if (!s.answered) {
-            // Synchronously mark as answered to prevent double-rates racing to DB.
-            _uiState.value = s.copy(answered = true)
-            viewModelScope.launch {
-                val result = cardRepository.rate(card.id, rating)
-                lastReview = RatedReview(card.id, result.logId, result.previousState)
-                val current = _uiState.value
-                if (current.index + 1 >= current.total) {
-                    _uiState.value = current.copy(answered = false, done = true)
-                    scheduleReminder()
-                } else {
-                    _uiState.value = current.copy(index = current.index + 1, answered = false)
-                }
+        if (!s.answered) return
+        viewModelScope.launch {
+            val result = cardRepository.rate(card.id, rating)
+            lastReview = RatedReview(card.id, result.logId, result.previousState)
+            val current = _uiState.value
+            if (current.index + 1 >= current.total) {
+                _uiState.value = current.copy(answered = false, done = true)
+                scheduleReminder()
+            } else {
+                _uiState.value = current.copy(index = current.index + 1, answered = false)
             }
         }
     }

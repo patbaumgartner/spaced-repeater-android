@@ -81,7 +81,9 @@ class ImportViewModel @Inject constructor(
             try {
                 val result = contentResolver.openInputStream(uri)?.use { importer.importArchive(it) }
                     ?: throw Exception("Could not open archive")
-                _uiState.value = _uiState.value.copy(
+                // Fresh state: importing flips back to false, the preview and the
+                // archive URI are cleared, and only the outcome is kept.
+                _uiState.value = ImportUiState(
                     lastResult = ImportOutcome(
                         deckName = s.preview?.name ?: "",
                         imported = result.importedCards,
