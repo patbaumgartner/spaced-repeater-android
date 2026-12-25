@@ -38,8 +38,8 @@ class DeckMediaStore(private val root: File) {
     fun sweepOrphans(validDeckIds: Set<Long>) {
         if (!root.exists()) return
         root.listFiles()?.forEach { dir ->
-            // Skip hidden staging directories and non-numeric names.
-            if (dir.name.startsWith(".") || dir.name == ".staging") return@forEach
+            // Skip hidden directories (like .staging-*) and non-numeric names.
+            if (dir.name.startsWith(".")) return@forEach
             val id = dir.name.toLongOrNull() ?: return@forEach
             if (id !in validDeckIds) {
                 dir.deleteRecursively()

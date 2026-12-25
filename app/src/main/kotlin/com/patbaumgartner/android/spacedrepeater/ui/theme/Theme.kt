@@ -1,5 +1,6 @@
 package com.patbaumgartner.android.spacedrepeater.ui.theme
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
@@ -202,7 +203,7 @@ internal val ColorScheme.isLight: Boolean
 
 @Composable
 fun SpacedRepeaterTheme(
-    darkTheme: Boolean = androidx.compose.foundation.isSystemInDarkTheme(),
+    darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
     val accents = if (darkTheme) {
