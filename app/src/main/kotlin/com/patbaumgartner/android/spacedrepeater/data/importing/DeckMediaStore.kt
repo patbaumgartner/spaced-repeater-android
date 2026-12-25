@@ -28,4 +28,22 @@ class DeckMediaStore(private val root: File) {
     fun delete(deckId: Long) {
         deckDir(deckId).deleteRecursively()
     }
+
+    /**
+     * Best-effort cleanup of orphaned media directories.
+     * Removes media folders whose deck ID has no corresponding database row.
+     * Silent and idempotent (arc42 §8.7: no logging on best-effort cleanup).
+     * Safe under concurrent access — operates on directory names (strings), not objects.
+     */
+    fun sweepOrphans(validDeckIds: Set<Long>) {
+        if (!root.exists()) return
+        root.listFiles()?.forEach { dir ->
+            // Skip hidden staging directories and non-numeric names.
+            if (dir.name.startsWith(".") || dir.name == ".staging") return@forEach
+            val id = dir.name.toLongOrNull() ?: return@forEach
+            if (id !in validDeckIds) {
+                dir.deleteRecursively()
+            }
+        }
+    }
 }

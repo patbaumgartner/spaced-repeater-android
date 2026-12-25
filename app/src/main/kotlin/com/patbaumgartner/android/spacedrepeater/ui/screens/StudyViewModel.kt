@@ -27,6 +27,8 @@ data class StudyUiState(
     val done: Boolean = false,
     /** Due NEW cards held back by the daily limit; they become available tomorrow. */
     val newCardsHeldBack: Int = 0,
+    /** True while a rating operation is in-flight; used to prevent double-tap races. */
+    val inFlight: Boolean = false,
 ) {
     val current: Card? get() = cards.getOrNull(index)
     val total: Int get() = cards.size
@@ -84,7 +86,7 @@ class StudyViewModel @Inject constructor(
     private val appPreferencesRepository: com.patbaumgartner.android.spacedrepeater.data.repository.AppPreferencesRepository,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(StudyUiState())
+    internal val _uiState = MutableStateFlow(StudyUiState())
     val uiState: StateFlow<StudyUiState> = _uiState.asStateFlow()
 
     private var lastReview: RatedReview? = null
@@ -112,16 +114,19 @@ class StudyViewModel @Inject constructor(
     fun rate(rating: ReviewRating) {
         val s = _uiState.value
         val card = s.current ?: return
-        if (!s.answered) return
+        // Guard against double-taps: answer must be shown and not already in-flight.
+        if (!s.answered || s.inFlight) return
+        // Set inFlight SYNCHRONOUSLY before the coroutine launches (prevents race).
+        _uiState.value = s.copy(inFlight = true)
         viewModelScope.launch {
             val result = cardRepository.rate(card.id, rating)
             lastReview = RatedReview(card.id, result.logId, result.previousState)
             val current = _uiState.value
             if (current.index + 1 >= current.total) {
-                _uiState.value = current.copy(answered = false, done = true)
+                _uiState.value = current.copy(inFlight = false, answered = false, done = true)
                 scheduleReminder()
             } else {
-                _uiState.value = current.copy(index = current.index + 1, answered = false)
+                _uiState.value = current.copy(inFlight = false, index = current.index + 1, answered = false)
             }
         }
     }

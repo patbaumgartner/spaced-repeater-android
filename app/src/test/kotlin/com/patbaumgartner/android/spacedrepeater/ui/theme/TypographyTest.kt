@@ -1,6 +1,7 @@
 package com.patbaumgartner.android.spacedrepeater.ui.theme
 
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -59,6 +60,41 @@ class TypographyTest {
         assertTrue("bodyMedium must lead bodySmall", body[1].fontSize.value > body[2].fontSize.value)
         assertTrue("labelLarge must lead labelMedium", labels[0].fontSize.value > labels[1].fontSize.value)
         assertTrue("labelMedium must lead labelSmall", labels[1].fontSize.value > labels[2].fontSize.value)
+    }
+
+    @Test
+    fun `displays are Light weight with negative letter spacing`() {
+        with(SpacedRepeaterTypography) {
+            for (style in listOf(displayLarge, displayMedium, displaySmall)) {
+                assertEquals("display must be Light", FontWeight.Light, style.fontWeight)
+                assertTrue("display tracking must be negative", style.letterSpacing.value < 0f)
+            }
+        }
+    }
+
+    @Test
+    fun `headlines and titles carry the Medium to SemiBold emphasis band`() {
+        with(SpacedRepeaterTypography) {
+            assertEquals(FontWeight.Medium, headlineLarge.fontWeight)
+            assertEquals(FontWeight.Medium, headlineMedium.fontWeight)
+            assertEquals(FontWeight.Medium, headlineSmall.fontWeight)
+            assertEquals(FontWeight.Medium, titleLarge.fontWeight)
+            assertEquals(FontWeight.Medium, titleMedium.fontWeight)
+            assertEquals("titleSmall is the heaviest title slot", FontWeight.SemiBold, titleSmall.fontWeight)
+        }
+    }
+
+    @Test
+    fun `body is Normal weight and labels are Medium with positive tracking`() {
+        with(SpacedRepeaterTypography) {
+            assertEquals(FontWeight.Normal, bodyLarge.fontWeight)
+            assertEquals(FontWeight.Normal, bodyMedium.fontWeight)
+            assertEquals(FontWeight.Normal, bodySmall.fontWeight)
+            for (style in listOf(labelLarge, labelMedium, labelSmall)) {
+                assertEquals("label must be Medium", FontWeight.Medium, style.fontWeight)
+                assertTrue("label tracking must be positive", style.letterSpacing.value > 0f)
+            }
+        }
     }
 
     private val TextUnit.isSpecified: Boolean

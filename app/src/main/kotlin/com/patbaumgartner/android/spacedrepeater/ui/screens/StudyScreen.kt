@@ -33,7 +33,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.patbaumgartner.android.spacedrepeater.R
 import com.patbaumgartner.android.spacedrepeater.domain.model.ReviewRating
 import com.patbaumgartner.android.spacedrepeater.ui.CardContent
-import androidx.compose.ui.graphics.Color
+import com.patbaumgartner.android.spacedrepeater.ui.theme.OnAccent
 import com.patbaumgartner.android.spacedrepeater.ui.theme.OnBrandCyan
 import com.patbaumgartner.android.spacedrepeater.ui.theme.SpacedRepeaterTheme
 import com.patbaumgartner.android.spacedrepeater.ui.theme.isLight
@@ -169,7 +169,7 @@ private fun RatingButtons(onRate: (ReviewRating) -> Unit) {
                         // 7.02:1 and on BrandCyanLight = 10.10:1. ContrastTest locks
                         // these ratios in.
                         ReviewRating.AGAIN, ReviewRating.EASY ->
-                            if (MaterialTheme.colorScheme.isLight) Color.White else OnBrandCyan
+                            if (MaterialTheme.colorScheme.isLight) OnAccent else OnBrandCyan
                         else -> MaterialTheme.colorScheme.onSurface
                     },
                 ),

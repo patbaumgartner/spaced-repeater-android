@@ -4,17 +4,9 @@ import android.content.Context
 import android.content.SharedPreferences
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-
-/** User-adjustable app preferences: reminders and the daily new-card limit. */
-data class AppPreferences(
-    /** 0 means unlimited (see [StudyLimitsRepository]). */
-    val newPerDay: Int,
-    val remindersEnabled: Boolean,
-)
 
 /**
  * Central access point for persisted user preferences. Plain
@@ -23,7 +15,7 @@ data class AppPreferences(
 class AppPreferencesRepository @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
-    val prefs: SharedPreferences
+    private val prefs: SharedPreferences
         get() = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     fun remindersEnabled(default: Boolean = true): Boolean =

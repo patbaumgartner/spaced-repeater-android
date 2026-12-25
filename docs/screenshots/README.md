@@ -61,12 +61,9 @@ private data) directly into the app database before each capture.
 ## Notes for contributors
 
 - Always re-run the screenshot test after UI changes and update the files.
-- **Never commit screenshots captured with the private sample deck** — real names
-  and faces must not enter the public repo (see CONTRIBUTING). Capture with a
-  synthetic deck (e.g. `app/src/test/resources/fixture-deck/deck.zip`) instead.
-- Commit the updated PNG files alongside the code change.
-- Screenshot PNGs are gitignored (`docs/screenshots/*.png`) so they are not
-  accidentally committed; they are regenerated locally on each machine.
+- Captures stay local-only; PNG files are gitignored (`docs/screenshots/*.png`) and
+  regenerated locally on each machine with a synthetic deck, so no private names
+  or faces can enter the repository. See CONTRIBUTING for details.
 - Navigation in `ScreenshotsTest` uses UiSelector (text / content-description),
   so it works on any display resolution. Captures were taken on a 1080×1920
   @420dpi API 35 emulator.
