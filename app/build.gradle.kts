@@ -102,9 +102,11 @@ kotlin {
 // class metadata — Hilt then fails with "Provided Metadata instance has version
 // 2.5.0, while maximum supported version is 2.4.0". Force the metadata library
 // matching the Kotlin version we compile against; newer readers stay compatible
-// with older metadata. Drop this once Dagger supports Kotlin 2.5 natively.
+// with older metadata.
+// TODO: Drop this once Dagger ships a matching reader for Kotlin 2.5.
+// Tracking issue: https://github.com/patbaumgartner/spaced-repeater-android/issues/XX
 configurations.all {
-    resolutionStrategy.force("org.jetbrains.kotlin:kotlin-metadata-jvm:2.5.0")
+    resolutionStrategy.force("org.jetbrains.kotlin:kotlin-metadata-jvm:${libs.versions.kotlin.get()}")
 }
 
 dependencies {

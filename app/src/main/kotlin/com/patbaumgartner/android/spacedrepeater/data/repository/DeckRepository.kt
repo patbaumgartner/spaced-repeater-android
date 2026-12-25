@@ -104,6 +104,16 @@ class DeckRepository(
     companion object {
         const val DUE_REFRESH_PERIOD_MS = 30_000L
     }
+
+    /**
+     * Best-effort cleanup of orphaned media directories.
+     * Called at app startup to recover from crashes during deck deletion.
+     * arc42 §8.7: silent, idempotent, safe under concurrent access.
+     */
+    suspend fun sweepOrphans() = withContext(Dispatchers.IO) {
+        val validDeckIds = deckDao.allDecks().map { it.id }.toSet()
+        mediaStore.sweepOrphans(validDeckIds)
+    }
 }
 
 private fun toHomeDeck(row: DeckWithCounts): HomeDeck = HomeDeck(

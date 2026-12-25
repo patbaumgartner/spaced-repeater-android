@@ -14,6 +14,11 @@ data class DeckEntity(
     val name: String,
     val description: String = "",
     val createdAt: Long,
+    /**
+     * @deprecated Vestigial — never written by the importer.
+     * Home uses the JOIN count from [DeckWithCounts] instead.
+     * Candidate for removal in a future Room migration.
+     */
     val cardCount: Int = 0,
     val lastStudiedAt: Long? = null,
 )

@@ -212,4 +212,37 @@ class ImportScreenUiTest {
         composeRule.onNodeWithText(context.getString(R.string.import_cancel)).assertIsDisplayed()
         assertTrue(runBlocking { deckRepository().observeDecks().first().isEmpty() })
     }
+
+    @Test
+    fun countMismatchWarningDisplaysWhenManifestDiffersFromActual() {
+        // ADR-0006: manifest declares cardCount, but actual card files may differ.
+        // Manifest says 5 cards, but archive only has 3 card files.
+        setContent()
+
+        val out = ByteArrayOutputStream()
+        ZipOutputStream(out).use { zip ->
+            zip.putNextEntry(ZipEntry("deck.json"))
+            zip.write("""{"name":"Count Mismatch Deck","description":"Test","cardCount":5,"tags":[]}""".toByteArray())
+            zip.closeEntry()
+            // Only 3 cards in the archive
+            for (i in 1..3) {
+                zip.putNextEntry(ZipEntry("cards/card%02d.md".format(i)))
+                zip.write("Q$i\n---\nA$i\n".toByteArray())
+                zip.closeEntry()
+            }
+        }
+        val file = java.io.File(context.cacheDir, "mismatch.zip")
+        file.writeBytes(out.toByteArray())
+        viewModel.onArchiveSelected(context.contentResolver, Uri.fromFile(file))
+        composeRule.waitUntil(timeoutMillis = 60_000) { viewModel.uiState.value.preview != null }
+        waitUntilText("Count Mismatch Deck")
+
+        // Should show the amber warning about the mismatch
+        waitUntilText(context.getString(R.string.import_preview_count_mismatch, 5, 3))
+        composeRule.onNodeWithText(context.getString(R.string.import_preview_count_mismatch, 5, 3))
+            .assertIsDisplayed()
+
+        // Card count shown should be the actual count (3)
+        composeRule.onNodeWithText("3 cards").assertIsDisplayed()
+    }
 }

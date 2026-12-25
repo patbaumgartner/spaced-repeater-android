@@ -28,3 +28,10 @@ val CoralLight = Color(0xFFE79274)
 val CoralDeep = Color(0xFFAC4B2F)
 val Amber = Color(0xFF9A6B10)
 val AmberLight = Color(0xFFE0B45C)
+
+/**
+ * Text color for accent containers (Coral/BrandCyan) in the light theme.
+ * White (0xFFFFFFFF) for Coral = 4.17:1 contrast; BrandCyanDeep = 4.93:1.
+ * Derived from Material 3's onPrimaryContainer on the light scheme's Coral.
+ */
+val OnAccent = Color(0xFFFFFFFF)

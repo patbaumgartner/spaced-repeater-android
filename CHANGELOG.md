@@ -21,6 +21,26 @@ All notable changes are documented here. The project follows
 - ZIP entry limits now include directories, closing an empty-directory bypass
   of the archive entry cap.
 
+### Audit Findings (fix/audit-findings branch)
+
+- **MED-2**: Fixed rate() double-tap race condition by adding `inFlight` flag to
+  `StudyUiState` that is set synchronously before launching the rating coroutine.
+- **MED-3**: Updated `ContrastTest` to derive colors from `Color.kt` tokens instead
+  of hardcoded hex strings. Added `OnAccent` token for White on Coral/BrandCyan pairings.
+- **LOW-6**: Changed `AuthorNote.kt` fontWeight from `Bold` to `SemiBold` to match
+  Manrope's bundled weights.
+- **LOW-7**: Replaced hardcoded `Color.White` in `StudyScreen.kt` with `OnAccent` token.
+- **LOW-9(a)**: Added KDoc marking `DeckEntity.cardCount` as vestigial (candidate for
+  removal in a future Room migration).
+- **LOW-9(b)**: Removed unused `AppPreferences` data class and public `prefs` getter
+  from `AppPreferencesRepository.kt`.
+- **LOW-10**: Added `sweepOrphans()` cleanup in `DeckMediaStore` called at app startup
+  to remove orphaned media directories from crashes during deck deletion.
+- **LOW-12**: Removed contradictory "Commit the updated PNG files" instruction from
+  `docs/screenshots/README.md`.
+- **LOW-13(a)**: Added UI test for ADR-0006 count-mismatch warning in `ImportScreenUiTest`.
+- **LOW-13(b)**: Added typography weight and tracking assertions to `TypographyTest`.
+
 ## [0.2.0] - 2026-11-16
 
 ### Changed
