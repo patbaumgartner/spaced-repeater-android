@@ -67,7 +67,7 @@ class ReviewReminderWorker @AssistedInject constructor(
         // disabled reminders, never post after opt-out (UC-07).
         if (!appPreferencesRepository.remindersEnabled()) return Result.success()
         val now = System.currentTimeMillis()
-        val dueCount = cardStateDao.dueStates(now).size
+        val dueCount = cardStateDao.countDueNow(now)
         if (dueCount > 0 && hasPermission()) {
             postNotification(dueCount)
         }

@@ -40,7 +40,4 @@ interface DeckDao {
 
     @Query("UPDATE decks SET lastStudiedAt = :now WHERE id = :deckId")
     suspend fun markStudied(deckId: Long, now: Long)
-
-    @Transaction
-    suspend fun insertFull(deck: DeckEntity) = insert(deck)
 }

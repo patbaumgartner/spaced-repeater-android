@@ -102,4 +102,42 @@ class SM2SchedulerTest {
         assertEquals(CardPhase.REVIEW, schedule.nextPhase)
         assertEquals(now.plus(Duration.ofDays(1)), schedule.dueAt)
     }
+
+    // ─── Golden tests for ADR-0004 Anki deltas ─────────────────────────────────────
+
+    @Test
+    fun `easy on review multiplies interval by updated ease then easy bonus`() {
+        // ADR-0004 golden value: interval 10, EF 2.5 → updated ef = 2.65;
+        // base = round(10 * 2.65) = 27, easy = round(27 * 1.3) = 35 (matches Anki).
+        val schedule = scheduler.calculateNextReview(reviewState(10, 2.5f), ReviewRating.EASY, now)
+        assertEquals(35, schedule.interval)
+        assertEquals(2.65f, schedule.easeFactor, 0.001f)
+        assertEquals(CardPhase.REVIEW, schedule.nextPhase)
+    }
+
+    @Test
+    fun `learning EASY graduates to 6 days`() {
+        // Learning EASY bypasses the learning steps and graduates straight to REVIEW at 6 days
+        val schedule = scheduler.calculateNextReview(reviewState(0, 2.5f, CardPhase.LEARNING), ReviewRating.EASY, now)
+        assertEquals(6, schedule.interval)
+        assertEquals(CardPhase.REVIEW, schedule.nextPhase)
+        assertEquals(now.plus(Duration.ofDays(6)), schedule.dueAt)
+    }
+
+    @Test
+    fun `learning AGAIN with low EF floors at 13`() {
+        val schedule = scheduler.calculateNextReview(reviewState(0, 1.31f, CardPhase.NEW), ReviewRating.AGAIN, now)
+        assertEquals(1.3f, schedule.easeFactor, 0.001f)
+    }
+
+    @Test
+    fun `easy right after graduation yields an 8 day interval`() {
+        // Card with interval=1 (just graduated), rated EASY:
+        // interval <= 1 takes the 6-day first review-step interval, then the
+        // easy bonus: round(6 * 1.3) = 8.
+        val schedule = scheduler.calculateNextReview(reviewState(1, 2.5f), ReviewRating.EASY, now)
+        assertEquals(8, schedule.interval)
+        assertEquals(CardPhase.REVIEW, schedule.nextPhase)
+        assertEquals(2.65f, schedule.easeFactor, 0.001f)
+    }
 }

@@ -41,6 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.patbaumgartner.android.spacedrepeater.R
 import com.patbaumgartner.android.spacedrepeater.ui.SpacedRepeaterIcons
 import com.patbaumgartner.android.spacedrepeater.ui.theme.SpacedRepeaterTheme
+import com.patbaumgartner.android.spacedrepeater.ui.theme.isLight
 
 @Composable
 internal fun HomeScreen(
@@ -85,7 +86,7 @@ internal fun HomeScreen(
                         Text(
                             text = stringResource(R.string.home_title),
                             style = MaterialTheme.typography.displayLarge,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = if (MaterialTheme.colorScheme.isLight) SpacedRepeaterTheme.accents.brand else MaterialTheme.colorScheme.onSurface,
                         )
                         Spacer(Modifier.size(4.dp))
                         Text(

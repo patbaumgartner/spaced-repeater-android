@@ -21,20 +21,21 @@ The initial scope chooses SM-2 and defers FSRS, as described in the
 Implement **SM-2 as an Anki-compatible variant** in a pure Kotlin `SM2Scheduler`:
 
 - Ratings: Again (0), Hard (1), Good (2), Easy (3).
-- Graduation: first correct → 1 day, second → 6 days, then `round(previousInterval × easeFactor)`.
-- Ease update: `newEF = oldEF + (0.1 − (5 − r) × (0.08 + (5 − r) × 0.02))`, floored at **1.3**.
-- Easy bonus: interval × 1.3.
-- Lapse (Again): interval resets to 1, EF decreases (≥ 1.3), repetitions reset, card re-enters learning.
-- Learning steps for new/lapsed cards: **1 min → 10 min → graduate**.
+- **Learning steps**: 1 min → 10 min → graduate to **1 day** (EASY on a learning-step card graduates at 6 days directly to REVIEW).
+- **Graduation**: first correct → 1 day, second → 6 days, then `round(previousInterval × easeFactor)`.
+- **Ease factor update** (Anki deltas): Again (−0.20), Hard (−0.15), Good (0), Easy (+0.15); floored at **1.3**.
+- **Easy bonus**: base interval × 1.3, then rounded; bonus applies *after* ease factor update.
+- **Lapse (Again)**: interval resets to 1 min (relearning step), EF decreases (≥ 1.3), repetitions reset, card re-enters learning.
 
 The scheduler is a pure function `(CardState, ReviewRating) → CardSchedule` with **no Android or Room dependencies**, so it can be swapped (FSRS) without touching UI or persistence.
 
 ```mermaid
 flowchart TD
-    R{Rating} -->|Again 0| Lapse[repetitions = 0<br/>interval = 1 day<br/>EF decreases, floor 1.3<br/>phase = RELEARNING]
-    R -->|Hard 1| H[EF −0.15<br/>interval: graduate = 6 d<br/>else previous × EF]
-    R -->|Good 2| G[EF unchanged<br/>interval: 1 → 6 → previous × EF]
-    R -->|Easy 3| E[EF +0.15<br/>interval × 1.3 bonus]
+    R{Rating} -->|Again 0| L[EF −0.20, floor 1.3<br/>interval = 1 min<br/>phase = RELEARNING]
+    R -->|Hard 1| H[EF −0.15, floor 1.3<br/>interval: graduate = 6 d<br/>else round(previous × EF)]
+    R -->|Good 2| G[EF unchanged<br/>interval: 1 → 6 → round(previous × EF)]
+    R -->|Easy 3| E[EF +0.15<br/>interval = round(previous × EF × 1.3)]
+    R -->|EASY on LEARNING/NEW| LE[interval = 6 d, EF +0.15, phase = REVIEW]
 ```
 
 ## Consequences

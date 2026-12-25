@@ -28,7 +28,7 @@ jobs:
       - name: Set up Java 27
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880  # v6.3.0
         with:
-          distribution: temurin
+          distribution: zulu
           java-version: '27'
 
       - name: Set up Gradle
@@ -82,7 +82,7 @@ jobs:
       - name: Set up Java 27
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880  # v6.3.0
         with:
-          distribution: temurin
+          distribution: zulu
           java-version: '27'
 
       - name: Set up Gradle

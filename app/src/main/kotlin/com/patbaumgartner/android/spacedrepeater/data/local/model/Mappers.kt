@@ -51,5 +51,6 @@ fun ReviewLogEntity.toDomain(): ReviewLog = ReviewLog(
     rating = rating,
     interval = interval,
     easeFactor = easeFactor,
+    previousPhase = CardPhase.valueOf(previousPhase),
     timeTakenMs = timeTakenMs,
 )

@@ -22,7 +22,6 @@ val InkMuted = Color(0xFF5C6669)
 // Dark theme — deep charcoal.
 val Graphite = Color(0xFF0E1211)
 val GraphiteRaised = Color(0xFF161C1B)
-val GraphiteLight = Color(0xFF1E2426)
 
 val Coral = Color(0xFFC2603F)
 val CoralLight = Color(0xFFE79274)

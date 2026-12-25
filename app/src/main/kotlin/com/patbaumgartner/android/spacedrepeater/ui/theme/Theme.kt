@@ -1,5 +1,6 @@
 package com.patbaumgartner.android.spacedrepeater.ui.theme
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -9,6 +10,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -79,6 +81,13 @@ private val Trim = LineHeightStyle(
     trim = LineHeightStyle.Trim.None,
 )
 
+/**
+ * The complete Manrope type scale.
+ *
+ * Every slot Material 3 exposes is defined on purpose: an omitted slot falls
+ * back to the platform font (Roboto), which makes names, metadata and body
+ * text disagree with each other. Keep this list complete when adding a screen.
+ */
 private fun typography(family: FontFamily) = Typography(
     displayLarge = TextStyle(
         fontFamily = family,
@@ -88,6 +97,36 @@ private fun typography(family: FontFamily) = Typography(
         letterSpacing = (-0.8).sp,
         lineHeightStyle = Trim,
     ),
+    displayMedium = TextStyle(
+        fontFamily = family,
+        fontWeight = FontWeight.Light,
+        fontSize = 40.sp,
+        lineHeight = 46.sp,
+        letterSpacing = (-0.6).sp,
+        lineHeightStyle = Trim,
+    ),
+    displaySmall = TextStyle(
+        fontFamily = family,
+        fontWeight = FontWeight.Light,
+        fontSize = 36.sp,
+        lineHeight = 42.sp,
+        letterSpacing = (-0.4).sp,
+        lineHeightStyle = Trim,
+    ),
+    headlineLarge = TextStyle(
+        fontFamily = family,
+        fontWeight = FontWeight.Medium,
+        fontSize = 26.sp,
+        lineHeight = 32.sp,
+        letterSpacing = (-0.3).sp,
+    ),
+    headlineMedium = TextStyle(
+        fontFamily = family,
+        fontWeight = FontWeight.Medium,
+        fontSize = 22.sp,
+        lineHeight = 28.sp,
+        letterSpacing = (-0.2).sp,
+    ),
     headlineSmall = TextStyle(
         fontFamily = family,
         fontWeight = FontWeight.Medium,
@@ -95,11 +134,23 @@ private fun typography(family: FontFamily) = Typography(
         lineHeight = 26.sp,
         letterSpacing = (-0.2).sp,
     ),
+    titleLarge = TextStyle(
+        fontFamily = family,
+        fontWeight = FontWeight.Medium,
+        fontSize = 20.sp,
+        lineHeight = 28.sp,
+    ),
     titleMedium = TextStyle(
         fontFamily = family,
         fontWeight = FontWeight.Medium,
         fontSize = 16.sp,
         lineHeight = 22.sp,
+    ),
+    titleSmall = TextStyle(
+        fontFamily = family,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
     ),
     bodyLarge = TextStyle(
         fontFamily = family,
@@ -113,19 +164,41 @@ private fun typography(family: FontFamily) = Typography(
         fontSize = 14.sp,
         lineHeight = 20.sp,
     ),
+    bodySmall = TextStyle(
+        fontFamily = family,
+        fontWeight = FontWeight.Normal,
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
+    ),
     labelLarge = TextStyle(
         fontFamily = family,
         fontWeight = FontWeight.Medium,
         fontSize = 14.sp,
+        lineHeight = 20.sp,
         letterSpacing = 0.6.sp,
+    ),
+    labelMedium = TextStyle(
+        fontFamily = family,
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.5.sp,
     ),
     labelSmall = TextStyle(
         fontFamily = family,
         fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
+        fontSize = 11.sp,
+        lineHeight = 16.sp,
         letterSpacing = 0.4.sp,
     ),
 )
+
+/** Exposed for tests so an incomplete scale cannot regress silently. */
+internal val SpacedRepeaterTypography: Typography = typography(SpacedRepeaterFontFamily)
+
+/** True when the active scheme is light, so screens can pick accent colors with enough contrast. */
+internal val ColorScheme.isLight: Boolean
+    get() = background.luminance() > 0.5f
 
 @Composable
 fun SpacedRepeaterTheme(
@@ -140,7 +213,7 @@ fun SpacedRepeaterTheme(
     CompositionLocalProvider(LocalSpacedRepeaterAccents provides accents) {
         MaterialTheme(
             colorScheme = if (darkTheme) DarkScheme else LightScheme,
-            typography = typography(SpacedRepeaterFontFamily),
+            typography = SpacedRepeaterTypography,
             content = content,
         )
     }

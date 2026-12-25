@@ -116,11 +116,12 @@ class StudyViewModel @Inject constructor(
         viewModelScope.launch {
             val result = cardRepository.rate(card.id, rating)
             lastReview = RatedReview(card.id, result.logId, result.previousState)
-            if (s.index + 1 >= s.total) {
-                _uiState.value = s.copy(answered = false, done = true)
+            val current = _uiState.value
+            if (current.index + 1 >= current.total) {
+                _uiState.value = current.copy(answered = false, done = true)
                 scheduleReminder()
             } else {
-                _uiState.value = s.copy(index = s.index + 1, answered = false)
+                _uiState.value = current.copy(index = current.index + 1, answered = false)
             }
         }
     }

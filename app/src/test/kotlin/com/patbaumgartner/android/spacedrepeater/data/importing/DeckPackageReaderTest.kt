@@ -211,4 +211,20 @@ class DeckPackageReaderTest {
             assertNull(parseCardBlocks(parsed.back).firstOrNull { it is CardBlock.Image })
         }
     }
+
+    @Test
+    fun `oversized text archive rejected with clean error`() {
+        val dir = tmp.newFolder("staging")
+        // 26 card files of 1 MB each: every entry stays under the 1 MB per-entry
+        // cap, but the cumulative text (26 MB) exceeds MAX_TEXT_BYTES (25 MB).
+        val oneCard = "x".repeat(1024 * 1024)
+        val entries = (1..26).map { "cards/card$it.md" to oneCard.toByteArray() }.toTypedArray()
+        val archive = zip(*entries)
+        try {
+            DeckPackageReader.read(ByteArrayInputStream(archive), dir)
+            assertTrue("expected ImportException for text-size guard", false)
+        } catch (e: ImportException) {
+            assertTrue(e.message!!.contains("Card text exceeds") || e.message!!.contains("text-size guard"))
+        }
+    }
 }

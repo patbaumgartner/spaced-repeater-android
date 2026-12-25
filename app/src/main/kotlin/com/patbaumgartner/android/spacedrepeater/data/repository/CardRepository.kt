@@ -106,7 +106,7 @@ class CardRepository(
     /** Next future due timestamp across all cards, or null when nothing is due later. */
     suspend fun nextDueAfter(now: Long): Long? = cardStateDao.nextDue(now)
 
-    /** Count of cards due right now across all decks (for the reminder). */
+    /** Count of cards due right now across all decks (for the reminder). Uses COUNT(query) to avoid loading all rows. */
     suspend fun dueCountNow(now: Long = System.currentTimeMillis()): Int =
-        cardStateDao.dueStates(now).size
+        cardStateDao.countDueNow(now)
 }

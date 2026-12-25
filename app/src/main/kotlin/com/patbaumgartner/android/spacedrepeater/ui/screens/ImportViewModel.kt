@@ -73,16 +73,19 @@ class ImportViewModel @Inject constructor(
     }
 
     fun confirmImport(contentResolver: ContentResolver) {
-        val uri = _uiState.value.archiveUri ?: return
+        val s = _uiState.value
+        val uri = s.archiveUri ?: return
+        if (s.importing) return // Guard against double-taps
+        _uiState.value = s.copy(importing = true, error = null)
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(importing = true, error = null)
             try {
                 val result = contentResolver.openInputStream(uri)?.use { importer.importArchive(it) }
                     ?: throw Exception("Could not open archive")
-                val preview = _uiState.value.preview
+                // Fresh state: importing flips back to false, the preview and the
+                // archive URI are cleared, and only the outcome is kept.
                 _uiState.value = ImportUiState(
                     lastResult = ImportOutcome(
-                        deckName = preview?.name ?: "",
+                        deckName = s.preview?.name ?: "",
                         imported = result.importedCards,
                         skipped = result.skippedCards,
                     ),
