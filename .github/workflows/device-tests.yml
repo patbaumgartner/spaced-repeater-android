@@ -51,7 +51,7 @@ jobs:
       - name: Set up Java 27
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880  # v6.3.0
         with:
-          distribution: zulu
+          distribution: temurin
           java-version: '27'
 
       - name: Set up Gradle
@@ -114,13 +114,13 @@ jobs:
             echo "  versionCode 2100000000 + this run's number."
             echo "Install both APKs into a throwaway Android user, then run:"
             echo "  adb shell am instrument -w <package>.test/androidx.test.runner.AndroidJUnitRunner"
-            echo "These assets are intentionally separate from the `snapshot` release used by myApps."
+            echo "These assets are intentionally separate from the \`snapshot\` release used by myApps."
           } > "$notes"
           if gh release view device-tests --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            gh release delete device-tests --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag
+            gh release delete device-tests --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
           fi
           if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/device-tests" > /dev/null 2>&1; then
-            gh api --method DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/device-tests"
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/device-tests" || true
           fi
           gh release create device-tests --repo "$GITHUB_REPOSITORY" --title "Device test APKs" \
             --prerelease --target "$GITHUB_SHA" --notes-file "$notes" dist/*

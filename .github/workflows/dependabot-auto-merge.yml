@@ -30,75 +30,53 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Verify update is patch or minor
-        env:
-          UPDATE_TYPE: ${{ steps.metadata.outputs.update-type }}
-        run: |
-          set -euo pipefail
-          case "$UPDATE_TYPE" in
-            version-update:semver-patch|version-update:semver-minor)
-              echo "Eligible Dependabot update: $UPDATE_TYPE"
-              ;;
-            *)
-              echo "::error::Auto-merge requires semver-patch or semver-minor, got '${UPDATE_TYPE:-empty}'."
-              exit 1
-              ;;
-          esac
-
-      # Fail closed using only metadata-readable rules effective on main. This
-      # deliberately has no checkout, classic-protection, or ruleset-detail call.
-      - name: Verify required merge protection
+      # A queued merge is safe only when hosted settings hold it for the aggregate
+      # CI check. Branch-rules metadata is readable with GITHUB_TOKEN; classic
+      # protection and detailed ruleset APIs require unavailable Administration access.
+      - name: Verify main requires the aggregate CI check
         if: >-
           steps.metadata.outputs.update-type == 'version-update:semver-patch'
           || steps.metadata.outputs.update-type == 'version-update:semver-minor'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REQUIRED_CHECK: Test, lint, and package
-          BRANCH_RULES_PREDICATE: |
-            add
-            | any(.[]?;
-                .type == "required_status_checks"
-                and ([.parameters.required_status_checks[]?.context] | index($required) != null)
-              )
+          REQUIRED_CONTEXT: Test, lint, and package
         run: |
           set -euo pipefail
 
-          branch_rules="$RUNNER_TEMP/branch-main-rules.json"
-          if ! gh api --paginate --slurp \
-            "repos/$GITHUB_REPOSITORY/rules/branches/main?per_page=100" > "$branch_rules"; then
-            echo "::error::Could not read main branch rules; refusing auto-merge."
-            exit 1
-          fi
-          if ! jq -e --arg required "$REQUIRED_CHECK" "$BRANCH_RULES_PREDICATE" \
-            "$branch_rules" > /dev/null; then
-            echo "::error::Main branch rules do not require $REQUIRED_CHECK; refusing auto-merge."
-            exit 1
-          fi
-          echo "Main branch rules require $REQUIRED_CHECK."
-
-      # Only queues the merge; branch protection holds it until checks pass.
-      # The dedicated token is used only for merging so the resulting main push
-      # triggers post-merge CI and Snapshot publication.
-      - name: Verify auto-merge token
-        if: >-
-          steps.metadata.outputs.update-type == 'version-update:semver-patch'
-          || steps.metadata.outputs.update-type == 'version-update:semver-minor'
-        env:
-          AUTO_MERGE_TOKEN: ${{ secrets.AUTO_MERGE_TOKEN }}
-        run: |
-          set -euo pipefail
-          if [ -z "${AUTO_MERGE_TOKEN:-}" ]; then
-            echo "::error::AUTO_MERGE_TOKEN is not set or is empty."
-            echo "::error::Configure Contents, Pull requests, and Workflows write access."
-            echo "::error::See CONTRIBUTING.md#dependabot-auto-merge-token for setup."
+          if ! branch_rule_pages="$(gh api --paginate --slurp \
+            "repos/$GITHUB_REPOSITORY/rules/branches/main?per_page=100")"; then
+            echo "::error::Could not read main branch-rules metadata; refusing to enable auto-merge."
             exit 1
           fi
 
+          if jq -e --arg required "$REQUIRED_CONTEXT" '
+            any(.[][];
+              .type == "required_status_checks"
+              and any(.parameters.required_status_checks[]?; .context == $required))
+          ' <<<"$branch_rule_pages" >/dev/null; then
+            echo "Active main branch rules require '$REQUIRED_CONTEXT'."
+            exit 0
+          fi
+
+          echo "::error::Auto-merge blocked: active main branch rules do not require" \
+            "'$REQUIRED_CONTEXT'. The repository owner must configure an active main ruleset" \
+            "with that required context; classic branch protection alone is not visible here."
+          exit 1
+
+      # Only queues the merge after the fail-closed preflight above has proved that
+      # hosted enforcement will hold it until the required checks pass.
       - name: Enable auto-merge for patch and minor updates
         if: >-
           steps.metadata.outputs.update-type == 'version-update:semver-patch'
           || steps.metadata.outputs.update-type == 'version-update:semver-minor'
-        run: gh pr merge --auto --rebase "$PR_URL"
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::AUTO_MERGE_TOKEN is empty or not configured." \
+              "Add a fine-grained token with Contents write, Pull requests write, and Workflows write" \
+              "on this repository so merged pushes trigger CI and releases; auto-merge remains disabled."
+            exit 1
+          fi
+          gh pr merge --auto --rebase "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.AUTO_MERGE_TOKEN }}
